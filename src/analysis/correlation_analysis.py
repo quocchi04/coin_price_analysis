@@ -5,12 +5,23 @@ import matplotlib.pyplot as plt
 import os
 import sys
 import io
-
+import base64
 # --- DUONG DAN TU DONG ---
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.dirname(CURRENT_DIR))
 DATA_FILE = os.path.join(BASE_DIR, "Data", "crypto_full_data.csv")
 
+def show_figure_inline(fig):
+    import streamlit as st
+    
+    try:
+        with io.BytesIO() as buffer:
+            fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+        st.image(f"data:image/png;base64,{encoded}")
+    finally:
+        plt.close(fig)
+        
 def calculate_correlation(df):
     # 1. Lay du lieu moi nhat
     latest_time = df['time_collected'].max()
@@ -36,7 +47,7 @@ def plot_heatmap(corr_matrix, is_streamlit=False):
     
     if is_streamlit:
         import streamlit as st
-        st.pyplot(fig)
+        show_figure_inline(fig)
     else:
         plt.show()
 
@@ -49,7 +60,7 @@ def plot_scatter(analysis_df, is_streamlit=False):
     
     if is_streamlit:
         import streamlit as st
-        st.pyplot(fig)
+        show_figure_inline(fig)
     else:
         plt.show()
 
