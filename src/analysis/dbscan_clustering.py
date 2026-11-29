@@ -7,12 +7,24 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import DBSCAN
 import matplotlib.pyplot as plt
 import seaborn as sns
+import base64
 
 # --- DUONG DAN TU DONG ---
 # Lay thu muc goc de tim file Data/crypto_full_data.csv
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_FILE = os.path.join(BASE_DIR, "Data", "crypto_full_data.csv")
 
+def show_figure_inline(fig):
+    import streamlit as st
+    
+    try:
+        with io.BytesIO() as buffer:
+            fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+        st.image(f"data:image/png;base64,{encoded}")
+    finally:
+        plt.close(fig)
+        
 def perform_dbscan_clustering(df_out, features=None, eps=0.5, min_samples=3):
     if features is None:
         features = ["price_change_24h", "market_cap", "total_volume"]
@@ -41,7 +53,7 @@ def perform_dbscan_clustering(df_out, features=None, eps=0.5, min_samples=3):
     return df_working
 
 def plot_dbscan_clusters(df_out, is_streamlit=False):
-    plt.figure(figsize=(12, 8))
+    fig = plt.figure(figsize=(12, 8))
     sns.set(style="whitegrid")
 
     # 1. Ve cac cum binh thuong
@@ -69,7 +81,7 @@ def plot_dbscan_clusters(df_out, is_streamlit=False):
     # Neu la Streamlit thi dung st.pyplot, neu chay rieng thi plt.show
     if is_streamlit:
         import streamlit as st
-        st.pyplot(plt)
+        show_figure_inline(fig)
     else:
         plt.show()
 

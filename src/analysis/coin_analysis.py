@@ -5,12 +5,24 @@ import sys
 import io
 import matplotlib.pyplot as plt
 import seaborn as sns
+import base64
 
 # --- CAU HINH DUONG DAN ---
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.dirname(CURRENT_DIR))
 DATA_FILE = os.path.join(BASE_DIR, "Data", "crypto_full_data.csv")
 
+def show_figure_inline(fig):
+    import streamlit as st
+    
+    try:
+        with io.BytesIO() as buffer:
+            fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+        st.image(f"data:image/png;base64,{encoded}")
+    finally:
+        plt.close(fig)
+        
 def format_volume(volume):
     if pd.isna(volume) or volume == 0: return "0"
     if volume >= 1_000_000_000: return f"{volume/1_000_000_000:.1f}B"
@@ -57,7 +69,7 @@ def plot_market_analysis(df_latest, is_streamlit=False):
     
     if is_streamlit:
         import streamlit as st
-        st.pyplot(fig)
+        show_figure_inline(fig)
     else:
         plt.show()
 

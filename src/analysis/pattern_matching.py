@@ -5,6 +5,7 @@ import sys
 import io
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler
+import base64
 
 # Thu vien quan trong de so sanh hinh thai chuoi thoi gian
 try:
@@ -18,6 +19,17 @@ CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.dirname(CURRENT_DIR))
 DATA_FILE = os.path.join(BASE_DIR, "Data", "crypto_full_data.csv")
 
+def show_figure_inline(fig):
+    import streamlit as st
+    
+    try:
+        with io.BytesIO() as buffer:
+            fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+        st.image(f"data:image/png;base64,{encoded}")
+    finally:
+        plt.close(fig)
+        
 def normalize_segment(segment):
     if len(segment) < 2: return segment
     scaler = MinMaxScaler()
@@ -75,7 +87,7 @@ def plot_pattern_comparison(coin_id, matches, current_segment, is_streamlit=Fals
     # Ve cac doan qua khu tuong dong de so sanh
     for i, m in enumerate(matches):
         plt.plot(m['past_segment'][:, 0], linestyle='--', 
-                 label=f"Mẫu {i+1} (DTW={m['distance']:.2f}, Sau so sánh: {m['future_direction']})")
+                label=f"Mẫu {i+1} (DTW={m['distance']:.2f}, Sau so sánh: {m['future_direction']})")
 
     plt.title(f"Phân tích hình thái giá (DTW Matching): {coin_id}", fontsize=14, fontweight='bold')
     plt.xlabel("Buộc thời gian")
@@ -85,7 +97,7 @@ def plot_pattern_comparison(coin_id, matches, current_segment, is_streamlit=Fals
     
     if is_streamlit:
         import streamlit as st
-        st.pyplot(fig)
+        show_figure_inline(fig)
     else:
         plt.show()
 

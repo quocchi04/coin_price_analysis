@@ -7,12 +7,24 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 import matplotlib.pyplot as plt
 import seaborn as sns
+import base64
 
 # --- DUONG DAN TU DONG ---
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.dirname(CURRENT_DIR))
 DATA_FILE = os.path.join(BASE_DIR, "Data", "crypto_full_data.csv")
 
+def show_figure_inline(fig):
+    import streamlit as st
+    
+    try:
+        with io.BytesIO() as buffer:
+            fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+        st.image(f"data:image/png;base64,{encoded}")
+    finally:
+        plt.close(fig)
+        
 def perform_kmeans_clustering(df_out, features=None, n_clusters=4):
     if features is None:
         features = ["current_price_usd", "price_change_24h", "market_cap", "total_volume"]
@@ -74,7 +86,7 @@ def plot_kmeans_clusters(df_out, is_streamlit=False):
     
     if is_streamlit:
         import streamlit as st
-        st.pyplot(fig)
+        show_figure_inline(fig)
     else:
         plt.show()
 
