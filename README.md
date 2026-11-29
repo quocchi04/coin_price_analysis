@@ -1,19 +1,31 @@
 # 🚀 Crypto Auto-Alert & Dashboard
 
-**Hệ thống giám sát và phân tích thị trường Tiền điện tử thông minh.** Hệ thống theo dõi giá Crypto 24/7, từ việc thu thập dữ liệu thời gian thực, tự động lưu trữ dữ liệu lên Google Cloud, phân tích và gửi cảnh báo qua Email. Dự án kết hợp sức mạnh của Python, Cloud Computing và Automation.
+**Hệ thống giám sát và phân tích thị trường Tiền điện tử thông minh.** Hệ thống theo dõi giá Crypto 24/7, thu thập dữ liệu, lưu trữ lịch sử trên Google Drive và Amazon S3, phân tích và gửi cảnh báo qua Email. Dự án kết hợp Python, Cloud Computing và Automation.
 
----
+![Python Version](https://img.shields.io/badge/Python-3.10-blue)
+
+## 📑 Mục lục
+
+- [Tính năng nổi bật](#features)
+- [Tech Stack & phiên bản](#tech-stack)
+- [Cấu trúc dự án](#project-structure)
+- [Luồng hoạt động](#workflow)
+- [Cài đặt & sử dụng](#getting-started)
+- [Giao diện streamlit](#operations)
+
+<a id="features"></a>
 ### 🌟 Tính năng nổi bật
 * **📡 Real-time Data Collection:** Tự động lấy dữ liệu giá, vốn hóa và khối lượng giao dịch của Top 500 đồng coin từ CoinGecko API mỗi giờ.
 
 * **☁️ Cloud Automation:** Vận hành hoàn toàn trên GitHub Actions, không cần treo máy cá nhân.
 
-* **💾 Hybrid Storage:** Kết hợp lưu trữ tạm thời trên máy ảo và lưu trữ vĩnh viễn (Data Lake) trên Google Drive thông qua Service Account.
+* **💾 Hybrid Storage:** Đồng bộ dữ liệu lịch sử lên Google Drive và xuất từng snapshot CSV lên Amazon S3 theo phân vùng ngày.
 
 * **🔔 Smart Alert System:** Hệ thống tự động phân tích biến động và gửi cảnh báo "tức thời" qua Email khi thị trường có biến động mạnh.
 
 * **📊 Interactive Dashboard:** Trực quan hóa xu hướng giá, phân cụm thị trường (Clustering) và dự báo xu hướng (Trend Prediction) thông qua Streamlit.
 
+<a id="tech-stack"></a>
 ### 🛠 Tech Stack
 | Thành phần | Công nghệ sử dụng |
 | :--- | :--- |
@@ -21,33 +33,13 @@
 | **Xử lý dữ liệu** | Pandas, Numpy |
 | **Giao diện** | Streamlit, Plotly |
 | **Tự động hóa** | GitHub Actions (Cronjob) |
-| **Lưu trữ** | Google Cloud (Drive API / GCS) |
+| **Lưu trữ** | Google Drive API, Amazon S3 (AWS OIDC) |
 
-
-### 🔄 Luồng hoạt động chi tiết (Workflow)
-
-Hệ thống vận hành khép kín qua 4 giai đoạn chính:
-
-#### **Giai đoạn 1: Tự động hóa & Thu thập (Automation)**
-* **Kích hoạt:** GitHub Actions đóng vai trò là "bộ não" điều phối, tự động kích hoạt script Python chạy mỗi 60 phút (Cron job).
-* **Thu thập:** Script thực hiện gọi API từ các sàn giao dịch để lấy dữ liệu giá thời gian thực (Real-time) của các cặp tiền tệ phổ biến.
-
-#### **Giai đoạn 2: Lưu trữ đám mây (Cloud Sync)**
-* **Xử lý:** Dữ liệu thô sau khi thu thập được làm sạch, chuẩn hóa cấu trúc và tính toán các chỉ số cần thiết bằng thư viện **Pandas**.
-* **Đồng bộ:** Hệ thống kết nối với **Google Cloud (Drive/GCS)** để lưu trữ dữ liệu lịch sử. Việc lưu trữ đám mây giúp dữ liệu tồn tại bền vững, không bị mất khi máy ảo GitHub Actions kết thúc phiên chạy.
-
-#### **Giai đoạn 3: Phân tích & Cảnh báo (Smart Alert)**
-* **Kiểm tra:** Script thực hiện so sánh giá hiện tại với các ngưỡng giá mục tiêu (Threshold) đã được thiết lập sẵn.
-* **Cảnh báo:** Nếu giá đạt hoặc vượt ngưỡng, hệ thống tự động khởi tạo kết nối SMTP và gửi Email thông báo ngay lập tức đến người dùng qua **Gmail API**.
-
-#### **Giai đoạn 4: Trực quan hóa (Dashboard)**
-* **Truy xuất:** Ứng dụng **Streamlit** đóng vai trò giao diện hiển thị, thực hiện đọc dữ liệu trực tiếp từ Google Cloud mỗi khi có người dùng truy cập.
-* **Hiển thị:** Dữ liệu được trực quan hóa thành các biểu đồ tương tác bằng **Plotly**, giúp người dùng dễ dàng theo dõi xu hướng và biến động của thị trường.
-
+<a id="project-structure"></a>
 ### 📁 Cấu trúc dự án (Project Structure)
 
 ```text
-├── .github/workflows/      # Cấu hình chạy main.yml tự động mỗi giờ
+├── .github/workflows/      # Thu thập, cảnh báo, đồng bộ Drive và S3 theo lịch
 ├── Data/                   # Chứa các file dữ liệu CSV cục bộ
 ├── src/                    # Thư mục chứa mã nguồn chính
 │   ├── alert/              # Logic kiểm tra giá & gửi Email
@@ -64,19 +56,50 @@ Hệ thống vận hành khép kín qua 4 giai đoạn chính:
 │   ├── Prediction/         # Các mô hình dự báo giá
 │   │   ├── coin_prediction.py
 │   │   └── price_trend_prediction.py
-│   └── untils/             # Tiện ích hệ thống (Drive API, Send Mail)
+│   └── untils/             # Tiện ích hệ thống (Drive API, S3, Send Mail)
 │       ├── drive.py
+│       ├── export_s3_snapshots.py
 │       ├── send_mail_auto.py
 │       └── upload_to_drive.py
 ├── app.py                  # Giao diện chính chạy trên Streamlit
 ├── requirements.txt        # Danh sách các thư viện cần cài đặt
 └── service_account.json    # File xác thực Google Cloud (Chạy Local)
 ```
+
+<a id="workflow"></a>
+### 🔄 Luồng hoạt động chi tiết (Workflow)
+
+Hệ thống vận hành khép kín qua 4 giai đoạn chính:
+
+#### **Giai đoạn 1: Tự động hóa & Thu thập (Automation)**
+* **Kích hoạt:** Một cron-job bên ngoài gọi GitHub Actions để kích hoạt workflow `main.yml` vào đầu mỗi giờ (UTC), thay cho lịch schedule tích hợp của GitHub Actions. Workflow vẫn có thể chạy thủ công bằng nút Run workflow. Cách này giúp tránh bỏ lỡ lượt kích hoạt do lịch schedule của GitHub bị trễ.
+* **Thu thập:** Script thực hiện gọi API từ các sàn giao dịch để lấy dữ liệu giá thời gian thực (Real-time) của các cặp tiền tệ phổ biến.
+
+#### **Giai đoạn 2: Lưu trữ đám mây (Cloud Sync)**
+* **Google Drive:** Gộp dữ liệu mới vào lịch sử `crypto_full_data.csv` và đồng bộ bằng Google Service Account.
+* **Amazon S3:** Workflow tách lượt dữ liệu mới nhất thành snapshot CSV, chuẩn hóa `time_collected` về UTC rồi tải lên S3. 
+
+    Cấu trúc object: `S3_PREFIX/collected_date=YYYY-MM-DD/snapshot-YYYYMMDDTHHMMSSZ.csv`.
+
+    S3 upload được bỏ qua nếu không tạo được snapshot hoặc AWS authentication thất bại.
+
+* Dữ liệu trên Drive và S3 tồn tại độc lập với máy ảo tạm thời của GitHub Actions.
+
+#### **Giai đoạn 3: Phân tích & Cảnh báo (Smart Alert)**
+* **Kiểm tra:** Script thực hiện so sánh giá hiện tại với các ngưỡng giá mục tiêu (Threshold) đã được thiết lập sẵn.
+* **Cảnh báo:** Nếu giá đạt hoặc vượt ngưỡng, hệ thống tự động khởi tạo kết nối SMTP và gửi Email thông báo ngay lập tức đến người dùng qua **Gmail API**.
+
+#### **Giai đoạn 4: Trực quan hóa (Dashboard)**
+* **Truy xuất:** Ứng dụng **Streamlit** đóng vai trò giao diện hiển thị, thực hiện đọc dữ liệu trực tiếp từ Google Cloud mỗi khi có người dùng truy cập.
+* **Hiển thị:** Dữ liệu được trực quan hóa thành các biểu đồ tương tác bằng **Plotly**, giúp người dùng dễ dàng theo dõi xu hướng và biến động của thị trường.
+
+<a id="getting-started"></a>
 ### 🚀 Hướng dẫn Cài đặt & Sử dụng
 
 ### 1. Yêu cầu hệ thống
 * **Python:** Phiên bản 3.10 trở lên.
 * **Tài khoản Google Cloud:** Để lấy file `service_account.json` (quyền Drive/GCS).
+* **AWS:** Tài khoản có S3 bucket và IAM role được cấu hình tin cậy GitHub Actions OIDC.
 * **Gmail App Password:** Để gửi email cảnh báo tự động (16 ký tự mã xác thực ứng dụng).
 
 ### 2. Cài đặt tại máy cục bộ (Local)
@@ -136,29 +159,32 @@ source venv/bin/activate
 streamlit run app.py
 ```
 ### 3. Cấu hình Chạy tự động (GitHub Actions)
-Để hệ thống tự động cập nhật giá mỗi giờ và gửi mail, bạn cần thiết lập Secrets trên GitHub:
 
-#### 1. Truy cập vào Repository trên `GitHub` > `Settings` > `Secrets and variable`s > `Actions`.
+#### 1. GitHub Secrets
+Vào Repository > **Settings** > **Secrets and variables** > **Actions** > **Secrets**, thêm:
 
-#### 2. Nhấn `New repository secret` và thêm các biến sau:
+* `GCP_SERVICE_ACCOUNT`: Nội dung JSON của Google Service Account.
+* `DRIVE_FOLDER_ID`: ID thư mục Google Drive lưu dữ liệu.
+* `EMAIL_USER`: Gmail gửi cảnh báo.
+* `EMAIL_PASS`: Gmail App Password.
+* `RECEIVER_EMAIL`: Email nhận cảnh báo.
 
-* `GCP_SERVICE_ACCOUNT`: Dán nội dung JSON của file Service Account.
+#### 2. AWS và S3
+Tạo hoặc chọn bucket tại [**AWS S3 Console**](https://s3.console.aws.amazon.com/s3/home) và cấu hình IAM role tại [**AWS IAM Console**](https://console.aws.amazon.com/iam/home#/roles). Workflow xác thực với AWS bằng **GitHub Actions OIDC**, không lưu AWS access key trong GitHub. Trong **Settings** > **Secrets and variables** > **Actions** > **Variables**, khai báo:
 
-* `DRIVE_FOLDER_ID` : Địa chỉ ID của thư mục lưu trữ trên Google Drive.
+* `AWS_ROLE_ARN`: ARN của IAM role mà GitHub Actions được phép assume.
+* `AWS_REGION`: Region của bucket S3, ví dụ `ap-southeast-1`.
+* `S3_BUCKET`: Tên bucket đích.
+* `S3_PREFIX`: Prefix/thư mục gốc trong bucket, ví dụ `crypto/snapshots`.
 
-* `EMAIL_USER`: Địa chỉ Gmail gửi cảnh báo.
-
-* `EMAIL_PASS`: Mật khẩu ứng dụng (App Password) của Gmail.
-
-* `RECEIVER_EMAIL`: Địa chỉ Email nhận thông báo.
 ---
 
 ### 🛠 Khắc phục lỗi thường gặp
 * **FileNotFoundError**: Đảm bảo file `service_account.json` nằm đúng ở thư mục gốc (root).
-
 * **SMTPAuthenticationError**: Kiểm tra lại `EMAIL_PASS`, đảm bảo đó là mã 16 ký tự từ `Google App Password`.
-
 * **ModuleNotFoundError**: Hãy chắc chắn bạn đã chạy lệnh cài đặt thư viện ở Bước 2.
 ---
+
+<a id="operations"></a>
 ### 🌐 Live Demo
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://coin-price-analysis.streamlit.app/)
